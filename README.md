@@ -1,0 +1,2 @@
+# GEODRIC
+equipe GEODRIC
