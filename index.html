@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEODRIC — Geografia de Desastres e Riscos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  :root {
+    --green-dark: #1a3d1f;
+    --green-mid: #2d6a35;
+    --green-light: #4a9e57;
+    --earth: #7a5c3a;
+    --earth-light: #c8a87a;
+    --cream: #f5f0e8;
+    --white: #ffffff;
+    --charcoal: #1c1c1c;
+    --text: #2a2a2a;
+    --muted: #6b6b6b;
+    --accent: #c13a1f;
+  }
+ 
+  html { scroll-behavior: smooth; }
+ 
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+ 
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(26, 61, 31, 0.97);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 3rem; height: 64px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .nav-logo img { height: 38px; width: 38px; border-radius: 50%; object-fit: cover; }
+  .nav-logo span {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--cream); letter-spacing: 0.1em;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: rgba(245,240,232,0.75); text-decoration: none;
+    font-size: 0.85rem; font-weight: 500; letter-spacing: 0.06em;
+    text-transform: uppercase; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--earth-light); }
+ 
+  /* ── HERO PARALLAX ── */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    padding: 6rem 2rem 4rem;
+    /* parallax nativo via background-attachment */
+    background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+
+  /* Overlay de cor por cima */
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(26,61,31,0.88) 0%,
+      rgba(26,61,31,0.60) 50%,
+      rgba(26,61,31,0.85) 100%
+    );
+    z-index: 1;
+  }
+
+  /* Efeito de linhas sutis */
+  .hero-lines {
+    position: absolute; inset: 0; z-index: 2;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent, transparent 2px,
+      rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    max-width: 900px; text-align: center;
+    position: relative; z-index: 3;
+    animation: fadeUp 0.9s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-logo {
+    width: 140px; height: 140px; border-radius: 50%;
+    border: 4px solid var(--earth-light);
+    object-fit: cover; margin-bottom: 2rem;
+    box-shadow: 0 0 0 8px rgba(200,168,122,0.15);
+    animation: fadeUp 0.9s ease 0.1s both;
+  }
+  .hero-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--earth-light);
+    background: rgba(200,168,122,0.12);
+    border: 1px solid rgba(200,168,122,0.3);
+    display: inline-block; padding: 6px 18px; border-radius: 2px;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.9s ease 0.2s both;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 900; color: var(--cream);
+    line-height: 1.05; letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+    animation: fadeUp 0.9s ease 0.3s both;
+  }
+  .hero h1 span { color: var(--earth-light); }
+  .hero-subtitle {
+    font-size: 1.1rem; font-weight: 300; color: rgba(245,240,232,0.7);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.9s ease 0.4s both;
+  }
+  .hero-desc {
+    font-size: 1.05rem; line-height: 1.8; color: rgba(245,240,232,0.85);
+    max-width: 620px; margin: 0 auto 3rem;
+    animation: fadeUp 0.9s ease 0.5s both;
+  }
+  .hero-ctas {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp 0.9s ease 0.6s both;
+  }
+  .btn-primary {
+    background: var(--earth-light); color: var(--charcoal);
+    padding: 14px 36px; border-radius: 2px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { background: var(--white); transform: translateY(-2px); }
+  .btn-outline {
+    border: 1px solid rgba(245,240,232,0.4); color: var(--cream);
+    padding: 14px 36px; border-radius: 2px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--earth-light); background: rgba(200,168,122,0.1); }
+ 
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: rgba(245,240,232,0.4); font-size: 0.75rem; letter-spacing: 0.12em;
+    text-transform: uppercase; z-index: 3;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+  .scroll-hint::after {
+    content: ''; width: 1px; height: 40px;
+    background: linear-gradient(to bottom, rgba(245,240,232,0.3), transparent);
+  }
+ 
+  /* ── SECTIONS ── */
+  section { padding: 6rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--green-mid);
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 700; line-height: 1.15; color: var(--green-dark);
+    margin-bottom: 1.5rem;
+  }
+  .section-body {
+    font-size: 1.05rem; line-height: 1.85; color: var(--muted);
+    max-width: 680px;
+  }
+ 
+  /* ── SOBRE ── */
+  #sobre { background: var(--white); }
+  .sobre-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+  }
+  .sobre-visual { position: relative; }
+
+  /* Parallax na imagem do sobre */
+  .sobre-img-wrap {
+    width: 100%; aspect-ratio: 4/3;
+    background: var(--green-dark);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .sobre-img-wrap img {
+    width: 100%;
+    height: 130%; /* altura extra para o parallax */
+    object-fit: cover;
+    opacity: 0.85;
+    position: absolute;
+    top: 0; left: 0;
+    will-change: transform;
+    transition: transform 0.05s linear;
+  }
+
+  .sobre-badge {
+    position: absolute; bottom: -1.5rem; right: -1.5rem;
+    background: var(--earth); color: var(--cream);
+    padding: 1.25rem 1.5rem; border-radius: 2px;
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 700;
+    line-height: 1; text-align: center;
+  }
+  .sobre-badge small { display: block; font-family: 'Barlow', sans-serif; font-size: 0.65rem; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 4px; opacity: 0.75; }
+  .pillars { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
+  .pillar {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: 1rem 1.25rem;
+    border: 1px solid rgba(0,0,0,0.06);
+    border-left: 3px solid var(--green-mid);
+    border-radius: 2px;
+    background: var(--cream);
+  }
+  .pillar-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+  .pillar-title { font-weight: 600; font-size: 0.95rem; color: var(--green-dark); margin-bottom: 3px; }
+  .pillar-text { font-size: 0.875rem; color: var(--muted); line-height: 1.6; }
+ 
+  /* ── OBJETIVOS — parallax banner ── */
+  #objetivos {
+    position: relative;
+    background-image: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1600&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+
+  /* Overlay escuro por cima */
+  .obj-overlay {
+    position: absolute; inset: 0;
+    background: rgba(26, 61, 31, 0.92);
+    z-index: 1;
+  }
+
+  #objetivos .container { position: relative; z-index: 2; }
+  #objetivos .section-label { color: var(--earth-light); }
+  #objetivos .section-title { color: var(--cream); }
+  #objetivos .section-body { color: rgba(245,240,232,0.7); }
+
+  .obj-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem;
+  }
+  .obj-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-top: 3px solid var(--earth-light);
+    padding: 1.75rem;
+    border-radius: 2px;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .obj-card:hover { background: rgba(255,255,255,0.09); transform: translateY(-4px); }
+  .obj-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; font-weight: 900;
+    color: rgba(200,168,122,0.25); line-height: 1;
+    margin-bottom: 0.75rem;
+  }
+  .obj-card h3 { font-size: 1rem; font-weight: 600; color: var(--cream); margin-bottom: 0.6rem; }
+  .obj-card p { font-size: 0.875rem; color: rgba(245,240,232,0.6); line-height: 1.7; }
+ 
+  /* ── EQUIPE ── */
+  #equipe { background: var(--cream); }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1.5rem; margin-top: 3rem;
+  }
+  .member-card {
+    background: var(--white);
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 4px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .member-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+  .member-avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--green-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.2rem; font-weight: 700; color: var(--cream);
+    margin: 0 auto 1rem;
+    border: 3px solid var(--earth-light);
+  }
+  .member-name { font-weight: 600; font-size: 0.9rem; color: var(--green-dark); }
+  .member-role { font-size: 0.775rem; color: var(--muted); margin-top: 4px; }
+ 
+  /* ── APOIO ── */
+  #apoio { background: var(--white); }
+  .partners-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem; margin-top: 3rem;
+  }
+  .partner-card {
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 4px; padding: 2rem 1.5rem;
+    text-align: center;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .partner-card:hover { border-color: var(--green-mid); transform: translateY(-3px); }
+  .partner-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin: 0 auto 1rem;
+  }
+  .pi-green { background: #e8f5e9; }
+  .pi-blue  { background: #e3f2fd; }
+  .pi-red   { background: #fce4ec; }
+  .pi-gold  { background: #fff8e1; }
+  .partner-name { font-weight: 600; font-size: 1rem; color: var(--green-dark); margin-bottom: 6px; }
+  .partner-desc { font-size: 0.825rem; color: var(--muted); line-height: 1.6; }
+ 
+  /* ── FOOTER ── */
+  footer {
+    background: var(--charcoal);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.5rem; font-weight: 700; color: var(--cream);
+    letter-spacing: 0.15em; margin-bottom: 0.5rem;
+  }
+  .footer-sub { font-size: 0.825rem; color: rgba(245,240,232,0.4); letter-spacing: 0.06em; }
+  .footer-divider { width: 40px; height: 2px; background: var(--earth-light); margin: 1.5rem auto; }
+  .footer-info { font-size: 0.8rem; color: rgba(245,240,232,0.35); line-height: 1.8; }
+  .footer-info strong { color: rgba(245,240,232,0.55); }
+ 
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 0 1.5rem; }
+    .nav-links { display: none; }
+    .sobre-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .sobre-badge { right: 0; }
+    .obj-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Desativa parallax em dispositivos que preferem movimento reduzido */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-bg, .obj-bg, .sobre-img-wrap img {
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <img src="logo_geodric.png" alt="GEODRIC Logo" onerror="this.style.display='none'">
+    <span>GEODRIC</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#objetivos">Objetivos</a></li>
+    <li><a href="#equipe">Equipe</a></li>
+    <li><a href="#apoio">Apoio</a></li>
+  </ul>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-overlay"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-inner">
+    <div class="hero-tag">Iniciação Científica · Firjan SENAI SESI Petrópolis</div>
+    <h1>GEO<span>DRIC</span></h1>
+    <p class="hero-subtitle">Geografia de Desastres e Riscos</p>
+    <p class="hero-desc">
+      Projeto de pesquisa científica dedicado ao mapeamento, análise e compreensão dos riscos geográficos e desastres naturais, com foco na região serrana do Rio de Janeiro.
+    </p>
+    <div class="hero-ctas">
+      <a href="#sobre" class="btn-primary">Conheça o Projeto</a>
+      <a href="#equipe" class="btn-outline">Nossa Equipe</a>
+    </div>
+  </div>
+  <div class="scroll-hint">rolar</div>
+</section>
+ 
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="container">
+    <div class="sobre-grid">
+      <div class="sobre-content">
+        <p class="section-label">Sobre o Projeto</p>
+        <h2 class="section-title">Ciência a serviço da prevenção de desastres</h2>
+        <p class="section-body">
+          O GEODRIC é um projeto de iniciação científica desenvolvido por estudantes da Firjan SENAI SESI Petrópolis, dedicado ao estudo sistemático dos riscos geográficos e desastres naturais. Atuamos na interface entre geomorfologia, climatologia e urbanização, produzindo conhecimento aplicável à gestão de riscos na região serrana do Rio de Janeiro.
+        </p>
+        <div class="pillars">
+          <div class="pillar">
+            <span class="pillar-icon">🗺️</span>
+            <div>
+              <p class="pillar-title">Mapeamento de Risco</p>
+              <p class="pillar-text">Identificação e análise espacial de áreas vulneráveis a deslizamentos, inundações e outros fenômenos.</p>
+            </div>
+          </div>
+          <div class="pillar">
+            <span class="pillar-icon">🔬</span>
+            <div>
+              <p class="pillar-title">Pesquisa Aplicada</p>
+              <p class="pillar-text">Produção científica em parceria com a UFRJ e CNPq, com metodologias rigorosas e dados verificáveis.</p>
+            </div>
+          </div>
+          <div class="pillar">
+            <span class="pillar-icon">📣</span>
+            <div>
+              <p class="pillar-title">Educação e Difusão</p>
+              <p class="pillar-text">Comunicação dos resultados para comunidades, gestores e tomadores de decisão locais.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sobre-visual">
+        <div class="sobre-img-wrap" id="sobreWrap">
+          <img id="sobreImg" src="https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=800&q=80" alt="Serra fluminense">
+        </div>
+        <div class="sobre-badge">
+          8
+          <small>Pesquisadores</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- OBJETIVOS -->
+<section id="objetivos">
+  <div class="obj-overlay"></div>
+  <div class="container">
+    <p class="section-label">Objetivos</p>
+    <h2 class="section-title">O que nos move</h2>
+    <p class="section-body">
+      Nossos objetivos científicos e sociais orientam cada etapa da pesquisa, da coleta de dados à divulgação dos resultados.
+    </p>
+    <div class="obj-grid">
+      <div class="obj-card">
+        <div class="obj-num">01</div>
+        <h3>Levantamento de Dados</h3>
+        <p>Coleta e sistematização de dados geoespaciais, históricos e meteorológicos sobre ocorrências de desastres na Serra Fluminense.</p>
+      </div>
+      <div class="obj-card">
+        <div class="obj-num">02</div>
+        <h3>Análise de Vulnerabilidade</h3>
+        <p>Identificação de fatores físicos, sociais e urbanos que ampliam a exposição de comunidades a eventos de risco geológico.</p>
+      </div>
+      <div class="obj-card">
+        <div class="obj-num">03</div>
+        <h3>Produção Científica</h3>
+        <p>Publicação de resultados em eventos e periódicos de iniciação científica, contribuindo ao avanço do conhecimento na área.</p>
+      </div>
+      <div class="obj-card">
+        <div class="obj-num">04</div>
+        <h3>Aplicação em Políticas</h3>
+        <p>Tradução dos dados obtidos em recomendações para políticas públicas de prevenção e mitigação de desastres.</p>
+      </div>
+      <div class="obj-card">
+        <div class="obj-num">05</div>
+        <h3>Formação de Pesquisadores</h3>
+        <p>Capacitação dos estudantes em metodologias científicas, SIG, trabalho de campo e comunicação de resultados.</p>
+      </div>
+      <div class="obj-card">
+        <div class="obj-num">06</div>
+        <h3>Engajamento Comunitário</h3>
+        <p>Desenvolvimento de materiais de sensibilização e oficinas voltadas às comunidades em áreas de risco de Petrópolis e entorno.</p>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- EQUIPE -->
+<section id="equipe">
+  <div class="container">
+    <p class="section-label">Equipe</p>
+    <h2 class="section-title">Quem faz o GEODRIC</h2>
+    <p class="section-body">
+      Sete pesquisadores da Firjan SENAI SESI Petrópolis, unidos pelo interesse em geociências, riscos ambientais e responsabilidade social.
+    </p>
+    <div class="team-grid">
+      <div class="member-card">
+        <div class="member-avatar">MN</div>
+        <p class="member-name">Miguel Neves</p>
+        <p class="member-role">Pesquisador</p>
+      </div>
+      <div class="member-card">
+        <div class="member-avatar">PS</div>
+        <p class="member-name">Pedro Stulpen</p>
+        <p class="member-role">Pesquisador</p>
+      </div>
+      <div class="member-card">
+        <div class="member-avatar">IB</div>
+        <p class="member-name">Isabele Barbosa</p>
+        <p class="member-role">Pesquisadora</p>
+      </div>
+      <div class="member-card">
+        <div class="member-avatar">LX</div>
+        <p class="member-name">Laura Xavier</p>
+        <p class="member-role">Pesquisadora</p>
+      </div>
+      <div class="member-card">
+        <div class="member-avatar">MF</div>
+        <p class="member-name">Mateus Favero</p>
+        <p class="member-role">Pesquisador</p>
+      </div>
+      <div class="member-card">
+        <div class="member-avatar">BS</div>
+        <p class="member-name">Breno da Silva</p>
+        <p class="member-role">Pesquisador</p>
+      </div>
+      <div class="member-card">
+        <div class="member-avatar">IJ</div>
+        <p class="member-name">Isadora Justino</p>
+        <p class="member-role">Pesquisadora</p>
+      </div>
+      <div class="member-card">
+        <div class="member-avatar">MC</div>
+        <p class="member-name">Maria Clara</p>
+        <p class="member-role">Pesquisadora</p>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- APOIO -->
+<section id="apoio">
+  <div class="container">
+    <p class="section-label">Apoio Institucional</p>
+    <h2 class="section-title">Com suporte de quem acredita na ciência</h2>
+    <p class="section-body">
+      O GEODRIC conta com o apoio de instituições comprometidas com a educação, a pesquisa científica e o desenvolvimento regional.
+    </p>
+    <div class="partners-grid">
+      <div class="partner-card">
+        <div class="partner-icon pi-gold">🏛️</div>
+        <p class="partner-name">CNPq</p>
+        <p class="partner-desc">Conselho Nacional de Desenvolvimento Científico e Tecnológico — fomento à pesquisa e à iniciação científica.</p>
+      </div>
+      <div class="partner-card">
+        <div class="partner-icon pi-blue">🔬</div>
+        <p class="partner-name">UFRJ — Lab GeoHeco</p>
+        <p class="partner-desc">Laboratório de Geo-Hidroecologia da Universidade Federal do Rio de Janeiro, apoio técnico e científico.</p>
+      </div>
+      <div class="partner-card">
+        <div class="partner-icon pi-red">🏭</div>
+        <p class="partner-name">Casa Firjan</p>
+        <p class="partner-desc">Unidade da Federação das Indústrias do Estado do Rio de Janeiro, suporte à inovação e ao desenvolvimento industrial.</p>
+      </div>
+      <div class="partner-card">
+        <div class="partner-icon pi-green">🎓</div>
+        <p class="partner-name">Firjan SENAI SESI Petrópolis</p>
+        <p class="partner-desc">Escola sede do projeto, promotora de educação técnica e científica de excelência na Região Serrana.</p>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">GEODRIC</div>
+  <div class="footer-sub">Geografia de Desastres e Riscos</div>
+  <div class="footer-divider"></div>
+  <div class="footer-info">
+    <strong>Firjan SENAI SESI Petrópolis</strong><br>
+    Projeto de Iniciação Científica<br><br>
+    Apoio: CNPq · UFRJ Lab GeoHeco · Casa Firjan<br><br>
+    © 2025 GEODRIC — Todos os direitos reservados
+  </div>
+</footer>
+
+<script>
+  const sobreImg  = document.getElementById('sobreImg');
+  const sobreWrap = document.getElementById('sobreWrap');
+  const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function updateSobre() {
+    if (mq.matches || !sobreImg || !sobreWrap) return;
+    const rect = sobreWrap.getBoundingClientRect();
+    if (rect.bottom > 0 && rect.top < window.innerHeight) {
+      const delta = (rect.top + rect.height / 2 - window.innerHeight / 2) * 0.18;
+      sobreImg.style.transform = `translateY(${delta}px)`;
+    }
+  }
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => { updateSobre(); ticking = false; });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  updateSobre();
+
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+</body>
+</html>
